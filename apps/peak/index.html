@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20/10 Wishes — 3D Interactive Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="aurora-layer" aria-hidden="true"></div>
+  <div id="threejs-canvas"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Tab danh mục lời chúc -->
+  <nav id="wish-tabs" aria-label="Đối tượng gửi lời chúc">
+    <button class="wish-tab active" data-tab="chung">🌼 Chung</button>
+    <button class="wish-tab" data-tab="me">🌷 Mẹ</button>
+    <button class="wish-tab" data-tab="nguoiyeu">💗 Người yêu</button>
+    <button class="wish-tab" data-tab="banbe">✨ Bạn bè</button>
+  </nav>
+
+  <!-- Nút bật/tắt nhạc nền nhẹ -->
+  <button id="toggle-music" title="Bật / Tắt nhạc nền" aria-label="Music toggle">🔇</button>
+
+  <!-- Nút mở lại thiệp khi đã đóng -->
+  <button id="reopen-letter" class="hidden">💌 Mở thiệp 20/10</button>
+
+  <!-- Thiệp lời chúc + Sổ lưu bút -->
+  <div id="letter-overlay">
+    <div id="ink-spread"></div>
+
+    <div id="letter-card">
+      <button id="btn-close-letter" aria-label="Đóng thiệp">✕</button>
+      <div class="letter-top">
+        <span class="letter-title" id="letter-title">20/10 🎁</span>
+      </div>
+      <div class="letter-deco"></div>
+
+      <p class="letter-body" id="letter-body"></p>
+
+      <div class="letter-actions">
+        <button class="letter-btn primary" id="btn-new-wish">Rút lời chúc khác 🎁</button>
+        <button class="letter-btn" id="btn-copy-wish">Copy lời chúc 🌸 📋</button>
+      </div>
+
+      <div class="letter-footer">
+        <span class="letter-sign" id="letter-sign">— Gửi tặng bạn 🌼</span>
+      </div>
+
+      <div id="guestbook-box">
+        <div class="guestbook-label">📖 Sổ lưu bút 20/10</div>
+        <div class="guestbook-note">
+          để lại 1 lời chúc — lưu trên máy này, trang tĩnh nên chưa có server chung
+        </div>
+        <div class="guestbook-form">
+          <textarea id="guestbook-input" placeholder="Viết một lời chúc..." rows="2"></textarea>
+          <button id="guestbook-send" type="button">Gửi lên sổ 🌼</button>
+        </div>
+        <div id="guestbook-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+  <script src="wishes.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

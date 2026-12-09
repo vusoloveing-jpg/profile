@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- [THAY ĐỔI Ở ĐÂY] Tiêu đề hiển thị trên tab trình duyệt -->
+  <title>luxz — macOS Studio | solvetools.tech</title>
+  <meta name="description" content="macOS Studio Portfolio — Interactive Desktop Environment" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Hiệu ứng ánh sáng theo con trỏ chuột -->
+  <div id="spotlight" class="spotlight-glow" aria-hidden="true"></div>
+
+  <!-- Hiệu ứng Matrix Rain (bật qua Dock / Terminal / Chuột phải) -->
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       THANH MENUBAR TRÊN CÙNG
+       (Nội dung chữ & link được đồng bộ tự động từ file js/config.js)
+       ====================================================================== -->
+  <header class="menubar" role="banner">
+    <div class="menu-left">
+      <span class="apple-logo menu-item" id="menu-apple" title="luxz Studio" data-open="win-profile"></span>
+      <span class="brand-name" id="brand-name">luxz Studio</span>
+      <span class="menu-item" data-open="win-profile">Profile</span>
+      <span class="menu-item" data-open="win-ai">SolveAI</span>
+      <span class="menu-item" data-open="win-projects">Projects</span>
+      <span class="menu-item" data-open="win-terminal">Terminal</span>
+      <span class="menu-item" data-open="win-wishes">20/10 🌸</span>
+      <div class="music-now-playing" id="menubar-music-pill" data-open="win-music" title="Mở playlist SoundCloud">
+        <div class="equalizer-bars">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+        <span id="menubar-track-label">🎵 peak — luxz</span>
+      </div>
+    </div>
+
+    <div class="menu-right">
+      <div class="status-badge" id="status-badge" title="VPS NAT + Cloudflare Zero Trust">
+        <div class="pulse-dot"></div>
+        <span><span id="status-prefix">NAT</span>: <span id="ping-indicator">9ms</span></span>
+      </div>
+      <span class="menu-item" id="btn-spotlight" title="Spotlight Search (Cmd + K)">🔍</span>
+      <span class="menu-item" id="theme-toggle-btn" title="Toggle Dark/Light Mode">🌓 Theme</span>
+      <span class="menu-item" id="clock-display">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       KHU VỰC DESKTOP CHÍNH
+       ====================================================================== -->
+  <main class="desktop-area" id="desktop-area">
+    <!-- Giấy ghi chú Sticky Note (có thể kéo thả) -->
+    <aside class="sticky-note" id="sticky-note" aria-label="Desktop Sticky Note">
+      <div class="sticky-pin" aria-hidden="true">📌</div>
+      <div class="sticky-title" id="sticky-title">luxz's Desktop</div>
+      <div class="sticky-body" id="sticky-body"></div>
+    </aside>
+
+    <!-- Cột shortcut bên phải Desktop (render từ js/config.js) -->
+    <section class="desktop-shortcuts" id="desktop-shortcuts" aria-label="Desktop Apps"></section>
+
+    <!-- Chữ ký bản quyền góc dưới bên phải (render từ js/config.js) -->
+    <div class="desktop-copyright-watermark" id="desktop-watermark">
+      © 2026 luxz (luxz_sigma) • solvetools.tech
+    </div>
+
+    <!-- ====================================================================
+         CỬA SỔ 1: MUSIC (SoundCloud Playlist — Mở sẵn khi tải trang)
+         ==================================================================== -->
+    <section
+      class="mac-window active"
+      id="win-music"
+      data-default-top="60px"
+      data-default-left="320px"
+      style="width: 620px; height: 520px; top: 60px; left: 320px; z-index: 100;"
+    >
+      <div class="window-header" data-drag-handle>
+        <div class="traffic-lights">
+          <button class="dot-btn dot-close" data-win-action="close" aria-label="Close"></button>
+          <button class="dot-btn dot-min" data-win-action="minimize" aria-label="Minimize"></button>
+          <button class="dot-btn dot-zoom" data-win-action="maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="window-title" id="music-win-title">Music — peak (luxz)</div>
+        <div class="window-meta-badge" id="music-win-badge">SoundCloud</div>
+      </div>
+
+      <div class="window-body music-body">
+        <div class="music-header-bar">
+          <div class="music-header-left">
+            <div class="music-cover-art" id="music-cover-art">🎧</div>
+            <div>
+              <div class="music-title-text" id="music-title-text">Playlist: peak</div>
+              <div class="music-artist-text" id="music-artist-text">Curated by luxz</div>
+            </div>
+          </div>
+          <a
+            id="music-external-link"
+            href="https://soundcloud.com/luxz-973820607/sets/sigma"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pill-action-btn"
+          >SoundCloud ↗</a>
+        </div>
+
+        <iframe
+          id="sc-player-iframe"
+          class="music-iframe"
+          title="SoundCloud Playlist"
+          scrolling="no"
+          frameborder="no"
+          allow="autoplay"
+          src=""
+        ></iframe>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CỬA SỔ 2: DISCORD PROFILE
+         ==================================================================== -->
+    <section
+      class="mac-window hidden"
+      id="win-profile"
+      data-default-top="70px"
+      data-default-left="160px"
+      style="width: 520px; height: 580px; top: 70px; left: 160px;"
+    >
+      <div class="window-header" data-drag-handle>
+        <div class="traffic-lights">
+          <button class="dot-btn dot-close" data-win-action="close" aria-label="Close"></button>
+          <button class="dot-btn dot-min" data-win-action="minimize" aria-label="Minimize"></button>
+          <button class="dot-btn dot-zoom" data-win-action="maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="window-title" id="profile-win-title">Discord Profile — luxz</div>
+        <div class="window-meta-badge" id="profile-win-badge">ID: 1279723989610266677</div>
+      </div>
+
+      <div class="window-body profile-body">
+        <div class="discord-banner-header" id="user-banner"></div>
+        <div class="profile-main-wrap">
+          <div class="profile-avatar-bar">
+            <div class="avatar-wrapper">
+              <img id="user-avatar" class="profile-avatar-img" src="" alt="Avatar" />
+              <img id="user-avatar-deco" class="profile-deco-img" src="" alt="" />
+              <span id="user-status-dot" class="profile-status-dot" title="Online"></span>
+            </div>
+            <div class="profile-badges-box" id="user-badges"></div>
+          </div>
+
+          <div class="profile-name-block">
+            <div class="profile-name-row">
+              <span id="user-display-name" class="profile-display-name"></span>
+              <span id="user-clan-tag" class="clan-tag-pill"></span>
+            </div>
+            <div id="user-username" class="profile-username"></div>
+          </div>
+
+          <div class="rpc-activity-box" id="user-activity-box">
+            <div class="rpc-box-title">🎮 Hoạt Động Hiện Tại (RPC)</div>
+            <div class="rpc-box-row">
+              <img id="rpc-icon" class="rpc-icon-img" src="" alt="RPC" />
+              <div class="rpc-meta">
+                <div id="rpc-title" class="rpc-title"></div>
+                <div id="rpc-detail" class="rpc-detail"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skills-pill-list" id="profile-skills"></div>
+
+          <div class="action-buttons-grid" id="profile-actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CỬA SỔ 3: SOLVEAI STUDIO (Groq Cloud BYOK)
+         ==================================================================== -->
+    <section
+      class="mac-window hidden"
+      id="win-ai"
+      data-default-top="80px"
+      data-default-left="220px"
+      style="width: 640px; height: 560px; top: 80px; left: 220px;"
+    >
+      <div class="window-header" data-drag-handle>
+        <div class="traffic-lights">
+          <button class="dot-btn dot-close" data-win-action="close" aria-label="Close"></button>
+          <button class="dot-btn dot-min" data-win-action="minimize" aria-label="Minimize"></button>
+          <button class="dot-btn dot-zoom" data-win-action="maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="window-title" id="ai-win-title">SolveAI Studio — Groq Cloud</div>
+        <div class="window-meta-badge">BYOK (Groq API)</div>
+      </div>
+
+      <div class="window-body ai-body">
+        <div class="ai-topbar">
+          <select id="ai-model-select" class="ai-model-select" aria-label="Chọn Model AI">
+            <option value="llama-3.1-8b-instant" selected>⚡ Llama 3.1 8B (Instant)</option>
+            <option value="llama-3.3-70b-versatile">🦙 Llama 3.3 70B (Versatile)</option>
+            <option value="deepseek-r1-distill-llama-70b">🧠 DeepSeek R1 70B</option>
+            <option value="mixtral-8x7b-32768">🌪️ Mixtral 8x7B</option>
+            <option value="gemma2-9b-it">💎 Gemma 2 9B</option>
+          </select>
+          <div class="ai-topbar-btns">
+            <button class="ai-pill-btn" id="ai-toggle-key-btn">🔑 API Key</button>
+            <button class="ai-pill-btn" id="ai-clear-btn" title="Xóa lịch sử trò chuyện">🗑️</button>
+          </div>
+        </div>
+
+        <div class="ai-key-drawer" id="ai-key-drawer">
+          <div class="ai-key-header">
+            <span>Nhập Groq API Key cá nhân (Lưu trực tiếp trong trình duyệt):</span>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Lấy key miễn phí ↗</a>
+          </div>
+          <div class="ai-key-row">
+            <input
+              type="password"
+              class="ai-key-input"
+              id="ai-key-input"
+              placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            />
+            <button class="ai-send-btn" id="ai-save-key-btn" type="button">Lưu Key</button>
+          </div>
+          <div class="ai-key-note">
+            🛡️ Key được lưu bảo mật trong <code>localStorage</code> trên máy của bạn, không gửi qua bất kỳ bên thứ ba nào ngoài Groq Cloud.
+          </div>
+        </div>
+
+        <div class="ai-chat-messages" id="ai-chat-messages"></div>
+
+        <form class="ai-chat-input-bar" id="ai-chat-form">
+          <input
+            type="text"
+            class="ai-chat-input"
+            id="ai-chat-input"
+            placeholder="Nhập câu hỏi hoặc yêu cầu... (Enter để gửi)"
+            autocomplete="off"
+          />
+          <button type="submit" class="ai-send-btn">Gửi ➔</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CỬA SỔ 4: PROJECTS EXPLORER (Finder)
+         ==================================================================== -->
+    <section
+      class="mac-window hidden"
+      id="win-projects"
+      data-default-top="90px"
+      data-default-left="260px"
+      style="width: 760px; height: 480px; top: 90px; left: 260px;"
+    >
+      <div class="window-header" data-drag-handle>
+        <div class="traffic-lights">
+          <button class="dot-btn dot-close" data-win-action="close" aria-label="Close"></button>
+          <button class="dot-btn dot-min" data-win-action="minimize" aria-label="Minimize"></button>
+          <button class="dot-btn dot-zoom" data-win-action="maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="window-title">Projects Explorer — Finder</div>
+        <div class="window-meta-badge" id="projects-count-badge">6 Items</div>
+      </div>
+
+      <div class="window-body finder-body">
+        <aside class="finder-aside" id="finder-aside"></aside>
+        <div class="finder-main">
+          <div class="finder-grid" id="finder-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CỬA SỔ 5: TERMINAL (zsh)
+         ==================================================================== -->
+    <section
+      class="mac-window hidden"
+      id="win-terminal"
+      data-default-top="70px"
+      data-default-left="100px"
+      style="width: 660px; height: 440px; top: 70px; left: 100px;"
+    >
+      <div class="window-header" data-drag-handle>
+        <div class="traffic-lights">
+          <button class="dot-btn dot-close" data-win-action="close" aria-label="Close"></button>
+          <button class="dot-btn dot-min" data-win-action="minimize" aria-label="Minimize"></button>
+          <button class="dot-btn dot-zoom" data-win-action="maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="window-title" id="terminal-win-title">luxz@luxztay: ~ (zsh)</div>
+        <div class="window-meta-badge">ZSH 5.9</div>
+      </div>
+
+      <div class="window-body terminal-body" id="terminal-body">
+        <div id="terminal-output"></div>
+        <form class="terminal-prompt-line" id="terminal-form">
+          <span class="term-prompt-wrap" id="term-prompt-label"></span>
+          <input
+            type="text"
+            id="terminal-input"
+            placeholder="nhập lệnh..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Terminal Input"
+          />
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CỬA SỔ 6: WISHES 20/10 — 3D INTERACTIVE EXPERIENCE
+         ==================================================================== -->
+    <section
+      class="mac-window hidden"
+      id="win-wishes"
+      data-default-top="70px"
+      data-default-left="200px"
+      style="width: 780px; height: 580px; top: 70px; left: 200px;"
+    >
+      <div class="window-header" data-drag-handle>
+        <div class="traffic-lights">
+          <button class="dot-btn dot-close" data-win-action="close" aria-label="Close"></button>
+          <button class="dot-btn dot-min" data-win-action="minimize" aria-label="Minimize"></button>
+          <button class="dot-btn dot-zoom" data-win-action="maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="window-title" id="wishes-win-title">Wishes 20/10 — 3D Interactive Experience</div>
+        <div class="window-meta-badge wishes-badge" id="wishes-win-badge">🌸 20/10 Special</div>
+      </div>
+
+      <div class="window-body wishes-body">
+        <iframe id="wishes-iframe" src="apps/peak/index.html" title="3D Wishes 20/10"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       SPOTLIGHT SEARCH MODAL (Ctrl/Cmd + K)
+       ====================================================================== -->
+  <div class="spotlight-backdrop hidden" id="spotlight-backdrop">
+    <div id="spotlight-modal" class="spotlight-modal" role="dialog" aria-modal="true" aria-label="Spotlight Search">
+      <div class="spotlight-search-bar">
+        <span>🔍</span>
+        <input
+          type="text"
+          id="spotlight-input"
+          placeholder="Tìm nhanh app, dự án hoặc lệnh... (Esc để đóng)"
+          autocomplete="off"
+        />
+      </div>
+      <div class="spotlight-results" id="spotlight-results"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       VPS MESH TOPOLOGY MODAL
+       ====================================================================== -->
+  <div class="mesh-backdrop hidden" id="mesh-backdrop">
+    <div id="vps-mesh-modal" class="mesh-modal" role="dialog" aria-modal="true" aria-label="VPS Mesh Topology">
+      <div class="mesh-header">
+        <span id="mesh-modal-title">🛡️ Cloudflare NAT VPS Mesh Topology</span>
+        <button class="mesh-close-btn" id="mesh-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="mesh-content">
+        <div class="mesh-intro">
+          <strong id="mesh-heading" style="color: var(--accent);">Kiến Trúc Mạng Zero Trust Multi-Domain</strong>
+          <p id="mesh-desc">
+            Hệ thống tunnel mã hóa end-to-end kết nối toàn bộ domain cá nhân qua Cloudflare Edge tới VPS NAT đặt tại Nha Trang.
+          </p>
+        </div>
+        <div class="mesh-topology" id="mesh-topology"></div>
+        <div class="mesh-footer">
+          <span class="mesh-status-text">● Trạng thái kết nối: Đang hoạt động</span>
+          <div class="mesh-footer-right">
+            <span id="mesh-ping-result"></span>
+            <button class="ai-send-btn" id="mesh-ping-btn" type="button">Kiểm Tra Ping</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu chuột phải macOS -->
+  <div id="context-menu" class="context-menu hidden" role="menu"></div>
+
+  <!-- Thanh Dock kính mờ phía dưới (render từ js/config.js) -->
+  <footer class="dock-wrapper" id="dock-wrapper" aria-label="macOS Dock"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
